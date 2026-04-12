@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block page_title %}Manage Students{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Students</h1>
+    <p>View and manage all registered students</p>
+  </div>
+</div>
+
+<form class="search-bar" method="GET">
+  <input type="text" name="search" class="form-control" placeholder="Search by name, ID, email, or phone…" value="{{ search }}">
+  <button type="submit" class="btn btn-primary">Search</button>
+  {% if search %}<a href="{{ url_for('admin.students') }}" class="btn btn-secondary">Clear</a>{% endif %}
+</form>
+
+{% if students %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>Student</th>
+        <th>Student ID</th>
+        <th>Department</th>
+        <th>CGPA</th>
+        <th>Grad Year</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+      <tr>
+        <td>
+          <strong>{{ s.full_name }}</strong><br>
+          <span class="text-xs text-muted">{{ s.email }}</span>
+        </td>
+        <td class="text-sm">{{ s.student_id }}</td>
+        <td class="text-sm">{{ s.department or '—' }}</td>
+        <td class="text-sm">{{ '%.2f' | format(s.cgpa) if s.cgpa else '—' }}</td>
+        <td class="text-sm">{{ s.graduation_year or '—' }}</td>
+        <td>
+          {% if s.is_blacklisted %}
+            <span class="badge badge-blacklisted">Blacklisted</span>
+          {% else %}
+            <span class="badge badge-active">Active</span>
+          {% endif %}
+        </td>
+        <td>
+          <div class="actions-group">
+            <a href="{{ url_for('admin.view_student', student_id=s.id) }}" class="btn btn-ghost btn-sm">View</a>
+            <form method="POST" action="{{ url_for('admin.blacklist_student', student_id=s.id) }}" style="display:inline">
+              <button type="submit" class="btn btn-warning btn-sm">
+                {{ 'Unblacklist' if s.is_blacklisted else 'Blacklist' }}
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('admin.delete_student', student_id=s.id) }}" style="display:inline"
+                  onsubmit="return confirm('Delete {{ s.full_name }} and all application data?')">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🎓</div>
+    <h3>No students found</h3>
+    <p>{% if search %}Try a different search term.{% else %}No students have registered yet.{% endif %}</p>
+  </div>
+{% endif %}
+{% endblock %}

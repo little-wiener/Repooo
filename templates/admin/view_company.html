@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ company.company_name }}{% endblock %}
+{% block page_title %}Company Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ company.company_name }}</h1>
+    <p>Company profile and placement drives</p>
+  </div>
+  <div class="actions-group">
+    {% if company.approval_status == 'Pending' %}
+      <form method="POST" action="{{ url_for('admin.approve_company', company_id=company.id) }}" style="display:inline">
+        <button type="submit" class="btn btn-success">Approve</button>
+      </form>
+      <form method="POST" action="{{ url_for('admin.reject_company', company_id=company.id) }}" style="display:inline">
+        <button type="submit" class="btn btn-danger">Reject</button>
+      </form>
+    {% endif %}
+    <form method="POST" action="{{ url_for('admin.blacklist_company', company_id=company.id) }}" style="display:inline">
+      <button type="submit" class="btn btn-warning">{{ 'Unblacklist' if company.is_blacklisted else 'Blacklist' }}</button>
+    </form>
+    <a href="{{ url_for('admin.companies') }}" class="btn btn-secondary">← Back</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><h3>Profile</h3></div>
+  <div class="card-body">
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="detail-label">Company Name</div>
+        <div class="detail-value">{{ company.company_name }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Email</div>
+        <div class="detail-value">{{ company.email }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">HR Contact</div>
+        <div class="detail-value">{{ company.hr_contact or '—' }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">HR Phone</div>
+        <div class="detail-value">{{ company.hr_phone or '—' }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Website</div>
+        <div class="detail-value">
+          {% if company.website %}<a href="{{ company.website }}" target="_blank">{{ company.website }}</a>{% else %}—{% endif %}
+        </div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Industry</div>
+        <div class="detail-value">{{ company.industry or '—' }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Status</div>
+        <div class="detail-value">
+          {% if company.is_blacklisted %}
+            <span class="badge badge-blacklisted">Blacklisted</span>
+          {% else %}
+            <span class="badge badge-{{ company.approval_status | lower }}">{{ company.approval_status }}</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Registered</div>
+        <div class="detail-value">{{ company.created_at.strftime('%d %b %Y') }}</div>
+      </div>
+    </div>
+    {% if company.description %}
+      <div class="divider"></div>
+      <div class="detail-label">Description</div>
+      <p class="text-sm mt-1">{{ company.description }}</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3>Placement Drives ({{ company.drives | length }})</h3></div>
+  {% if company.drives %}
+  <div class="table-wrapper" style="border:none;border-radius:0;box-shadow:none;">
+    <table>
+      <thead>
+        <tr><th>Drive</th><th>Deadline</th><th>Package</th><th>Status</th><th>Applications</th></tr>
+      </thead>
+      <tbody>
+        {% for d in company.drives %}
+        <tr>
+          <td><strong>{{ d.job_title }}</strong></td>
+          <td class="text-sm">{{ d.application_deadline.strftime('%d %b %Y') }}</td>
+          <td class="text-sm">{{ '%.1f LPA' | format(d.package_lpa) if d.package_lpa else '—' }}</td>
+          <td><span class="badge badge-{{ d.status | lower }}">{{ d.status }}</span></td>
+          <td class="text-sm">{{ d.applications | length }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state"><p>No drives posted yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

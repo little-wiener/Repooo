@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Create Drive{% endblock %}
+{% block page_title %}Create Placement Drive{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Create Placement Drive</h1>
+    <p>The drive will be reviewed by admin before going live</p>
+  </div>
+  <a href="{{ url_for('company.drives') }}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="card" style="max-width:720px;">
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('company.create_drive') }}">
+      <div class="form-group">
+        <label>Job Title *</label>
+        <input type="text" name="job_title" class="form-control" placeholder="e.g. Software Engineer" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Job Type</label>
+          <select name="job_type" class="form-control">
+            <option value="Full-Time">Full-Time</option>
+            <option value="Internship">Internship</option>
+            <option value="Part-Time">Part-Time</option>
+            <option value="Contract">Contract</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" name="location" class="form-control" placeholder="Mumbai / Remote">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Package (LPA)</label>
+          <input type="number" name="package_lpa" class="form-control" placeholder="12.5" step="0.1" min="0">
+        </div>
+        <div class="form-group">
+          <label>Application Deadline *</label>
+          <input type="date" name="application_deadline" class="form-control" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Job Description *</label>
+        <textarea name="job_description" class="form-control" rows="5"
+          placeholder="Describe the role, responsibilities, and requirements..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Eligibility Criteria</label>
+        <textarea name="eligibility_criteria" class="form-control" rows="3"
+          placeholder="e.g. B.Tech CSE/IT, CGPA ≥ 7.0, No active backlogs..."></textarea>
+      </div>
+      <div style="display:flex; gap:12px;">
+        <button type="submit" class="btn btn-primary">Submit for Approval</button>
+        <a href="{{ url_for('company.drives') }}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

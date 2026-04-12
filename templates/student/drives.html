@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Browse Drives{% endblock %}
+{% block page_title %}Browse Placement Drives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Placement Drives</h1>
+    <p>{{ drives | length }} open drive{{ 's' if drives | length != 1 }}</p>
+  </div>
+</div>
+
+{% if drives %}
+<div class="drive-grid">
+  {% for d in drives %}
+  <div class="drive-card">
+    <div class="drive-card-header">
+      <div>
+        <div class="drive-card-title">{{ d.job_title }}</div>
+        <div class="drive-card-company">{{ d.company.company_name }}</div>
+      </div>
+      {% if d.id in applied_drive_ids %}
+        <span class="badge badge-applied">Applied</span>
+      {% endif %}
+    </div>
+
+    <div class="drive-card-meta">
+      {% if d.package_lpa %}<span>💰 {{ '%.1f LPA' | format(d.package_lpa) }}</span>{% endif %}
+      {% if d.location %}<span>📍 {{ d.location }}</span>{% endif %}
+      <span>🗂 {{ d.job_type }}</span>
+      <span>📅 Deadline: {{ d.application_deadline.strftime('%d %b %Y') }}</span>
+    </div>
+
+    {% if d.job_description %}
+      <p class="text-sm text-muted" style="overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">
+        {{ d.job_description }}
+      </p>
+    {% endif %}
+
+    {% if d.eligibility_criteria %}
+      <div style="background:var(--accent-light); border-radius:6px; padding:8px 12px; font-size:0.8rem; color:var(--accent);">
+        <strong>Eligibility:</strong> {{ d.eligibility_criteria[:120] }}{% if d.eligibility_criteria | length > 120 %}…{% endif %}
+      </div>
+    {% endif %}
+
+    <div class="drive-card-actions">
+      <a href="{{ url_for('student.view_drive', drive_id=d.id) }}" class="btn btn-secondary btn-sm">View Details</a>
+      {% if d.id not in applied_drive_ids %}
+        <a href="{{ url_for('student.view_drive', drive_id=d.id) }}" class="btn btn-primary btn-sm">Apply Now</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🔍</div>
+    <h3>No open drives</h3>
+    <p>There are no approved placement drives available right now. Check back soon!</p>
+  </div>
+{% endif %}
+{% endblock %}

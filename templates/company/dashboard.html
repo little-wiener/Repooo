@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Company Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ company.company_name }}</h1>
+    <p>Manage your placement drives and applications</p>
+  </div>
+  <a href="{{ url_for('company.create_drive') }}" class="btn btn-primary">+ New Drive</a>
+</div>
+
+<!-- Company info card -->
+<div class="card mb-3">
+  <div class="card-body" style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+    <div>
+      <div class="text-muted text-sm mb-1">HR Contact</div>
+      <strong>{{ company.hr_contact or '—' }}</strong>
+      {% if company.hr_phone %} · {{ company.hr_phone }}{% endif %}
+    </div>
+    <div>
+      <div class="text-muted text-sm mb-1">Industry</div>
+      <strong>{{ company.industry or '—' }}</strong>
+    </div>
+    <div>
+      <div class="text-muted text-sm mb-1">Website</div>
+      {% if company.website %}
+        <a href="{{ company.website }}" target="_blank">{{ company.website }}</a>
+      {% else %}—{% endif %}
+    </div>
+    <div>
+      <div class="text-muted text-sm mb-1">Status</div>
+      <span class="badge badge-approved">Approved</span>
+    </div>
+    <a href="{{ url_for('company.profile') }}" class="btn btn-secondary btn-sm">Edit Profile</a>
+  </div>
+</div>
+
+<!-- Drives Overview -->
+{% if drive_stats %}
+  <div class="page-header" style="margin-top:8px;">
+    <h2 class="font-display" style="font-size:1.2rem;">Your Placement Drives</h2>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Drive</th>
+          <th>Deadline</th>
+          <th>Package</th>
+          <th>Status</th>
+          <th>Total</th>
+          <th>Shortlisted</th>
+          <th>Selected</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for stat in drive_stats %}
+        {% set d = stat.drive %}
+        <tr>
+          <td>
+            <strong>{{ d.job_title }}</strong><br>
+            <span class="text-xs text-muted">{{ d.job_type }} · {{ d.location or 'N/A' }}</span>
+          </td>
+          <td class="text-sm text-muted">{{ d.application_deadline.strftime('%d %b %Y') }}</td>
+          <td class="text-sm">{{ '%.1f LPA' | format(d.package_lpa) if d.package_lpa else '—' }}</td>
+          <td><span class="badge badge-{{ d.status | lower }}">{{ d.status }}</span></td>
+          <td class="text-sm">{{ stat.total }}</td>
+          <td class="text-sm">{{ stat.shortlisted }}</td>
+          <td class="text-sm">{{ stat.selected }}</td>
+          <td>
+            <div class="actions-group">
+              <a href="{{ url_for('company.drive_applications', drive_id=d.id) }}" class="btn btn-ghost btn-sm">Applications</a>
+              <a href="{{ url_for('company.edit_drive', drive_id=d.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+              {% if d.status != 'Closed' %}
+              <form method="POST" action="{{ url_for('company.close_drive', drive_id=d.id) }}" style="display:inline">
+                <button type="submit" class="btn btn-warning btn-sm">Close</button>
+              </form>
+              {% endif %}
+              <form method="POST" action="{{ url_for('company.delete_drive', drive_id=d.id) }}" style="display:inline"
+                    onsubmit="return confirm('Delete this drive and all applications?')">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h3>No drives yet</h3>
+    <p>Create your first placement drive to start recruiting.</p>
+    <div class="mt-2">
+      <a href="{{ url_for('company.create_drive') }}" class="btn btn-primary">Create Drive</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

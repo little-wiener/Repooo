@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Companies{% endblock %}
+{% block page_title %}Manage Companies{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Companies</h1>
+    <p>Manage company registrations and approvals</p>
+  </div>
+</div>
+
+<form class="search-bar" method="GET">
+  <input type="text" name="search" class="form-control" placeholder="Search by name or company ID…" value="{{ search }}">
+  <button type="submit" class="btn btn-primary">Search</button>
+  {% if search %}<a href="{{ url_for('admin.companies') }}" class="btn btn-secondary">Clear</a>{% endif %}
+</form>
+
+{% if companies %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Company</th>
+        <th>Industry</th>
+        <th>HR Contact</th>
+        <th>Registered</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in companies %}
+      <tr>
+        <td class="text-muted text-sm">#{{ c.id }}</td>
+        <td>
+          <strong>{{ c.company_name }}</strong><br>
+          <span class="text-xs text-muted">{{ c.email }}</span>
+        </td>
+        <td class="text-sm">{{ c.industry or '—' }}</td>
+        <td class="text-sm">{{ c.hr_contact or '—' }}</td>
+        <td class="text-sm text-muted">{{ c.created_at.strftime('%d %b %Y') }}</td>
+        <td>
+          {% if c.is_blacklisted %}
+            <span class="badge badge-blacklisted">Blacklisted</span>
+          {% else %}
+            <span class="badge badge-{{ c.approval_status | lower }}">{{ c.approval_status }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <div class="actions-group">
+            <a href="{{ url_for('admin.view_company', company_id=c.id) }}" class="btn btn-ghost btn-sm">View</a>
+            {% if c.approval_status == 'Pending' %}
+              <form method="POST" action="{{ url_for('admin.approve_company', company_id=c.id) }}" style="display:inline">
+                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+              </form>
+            {% endif %}
+            {% if not c.approval_status == "Approved" %}
+              <form method="POST" action="{{ url_for('admin.reject_company', company_id=c.id) }}" style="display:inline">
+                <button type="submit" class="btn btn-danger btn-sm">
+                  {{ 'Revoke' if c.is_rejected else 'Reject' }}
+                </button>
+              </form>
+            {% endif %}
+            <form method="POST" action="{{ url_for('admin.blacklist_company', company_id=c.id) }}" style="display:inline">
+              <button type="submit" class="btn btn-warning btn-sm">
+                {{ 'Unblacklist' if c.is_blacklisted else 'Blacklist' }}
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('admin.delete_company', company_id=c.id) }}" style="display:inline"
+                  onsubmit="return confirm('Delete {{ c.company_name }} and all associated data?')">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🏢</div>
+    <h3>No companies found</h3>
+    <p>{% if search %}Try a different search term.{% else %}No companies have registered yet.{% endif %}</p>
+  </div>
+{% endif %}
+{% endblock %}

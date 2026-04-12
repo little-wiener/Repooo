@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Placement History{% endblock %}
+{% block page_title %}Placement History{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Placement History</h1>
+    <p>Complete record of all your placement activities</p>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+{% set total = applications | length %}
+{% set shortlisted = applications | selectattr('status', 'eq', 'Shortlisted') | list | length %}
+{% set selected = applications | selectattr('status', 'eq', 'Selected') | list | length %}
+{% set rejected = applications | selectattr('status', 'eq', 'Rejected') | list | length %}
+
+<div class="stats-grid mb-3">
+  <div class="stat-card info">
+    <div class="stat-label">Total Applied</div>
+    <div class="stat-value">{{ total }}</div>
+  </div>
+  <div class="stat-card warning">
+    <div class="stat-label">Shortlisted</div>
+    <div class="stat-value">{{ shortlisted }}</div>
+  </div>
+  <div class="stat-card success">
+    <div class="stat-label">Selected</div>
+    <div class="stat-value">{{ selected }}</div>
+  </div>
+  <div class="stat-card danger">
+    <div class="stat-label">Rejected</div>
+    <div class="stat-value">{{ rejected }}</div>
+  </div>
+</div>
+
+{% if applications %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Role</th>
+        <th>Company</th>
+        <th>Industry</th>
+        <th>Package</th>
+        <th>Applied On</th>
+        <th>Status</th>
+        <th>Company Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for app in applications %}
+      <tr>
+        <td class="text-muted text-sm">{{ loop.index }}</td>
+        <td>
+          <strong>{{ app.drive.job_title }}</strong><br>
+          <span class="text-xs text-muted">{{ app.drive.job_type }}</span>
+        </td>
+        <td class="text-sm">{{ app.drive.company.company_name }}</td>
+        <td class="text-sm text-muted">{{ app.drive.company.industry or '—' }}</td>
+        <td class="text-sm">{{ '%.1f LPA' | format(app.drive.package_lpa) if app.drive.package_lpa else '—' }}</td>
+        <td class="text-sm text-muted">{{ app.application_date.strftime('%d %b %Y') }}</td>
+        <td><span class="badge badge-{{ app.status | lower }}">{{ app.status }}</span></td>
+        <td class="text-sm text-muted">{{ app.notes or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📜</div>
+    <h3>No placement history yet</h3>
+    <p>Your placement journey will be recorded here.</p>
+    <div class="mt-2">
+      <a href="{{ url_for('student.drives') }}" class="btn btn-primary">Browse Drives</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

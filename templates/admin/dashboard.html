@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Welcome back, {{ current_user.full_name }}. Here's an overview.</p>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card accent">
+    <div class="stat-label">Total Students</div>
+    <div class="stat-value">{{ total_students }}</div>
+    <div class="stat-sub">Active registrations</div>
+  </div>
+  <div class="stat-card success">
+    <div class="stat-label">Companies</div>
+    <div class="stat-value">{{ total_companies }}</div>
+    <div class="stat-sub">Approved companies</div>
+  </div>
+  <div class="stat-card info">
+    <div class="stat-label">Placement Drives</div>
+    <div class="stat-value">{{ total_drives }}</div>
+    <div class="stat-sub">All drives</div>
+  </div>
+  <div class="stat-card warning">
+    <div class="stat-label">Applications</div>
+    <div class="stat-value">{{ total_applications }}</div>
+    <div class="stat-sub">{{ selected_count }} selected</div>
+  </div>
+  <div class="stat-card danger">
+    <div class="stat-label">Pending Approvals</div>
+    <div class="stat-value">{{ pending_companies + pending_drives }}</div>
+    <div class="stat-sub">{{ pending_companies }} companies, {{ pending_drives }} drives</div>
+  </div>
+</div>
+
+<!-- Pending Actions -->
+{% if pending_companies > 0 or pending_drives > 0 %}
+<div class="card mb-3">
+  <div class="card-header">
+    <h3>⚡ Pending Approvals</h3>
+  </div>
+  <div class="card-body" style="display:flex; gap:16px; flex-wrap:wrap;">
+    {% if pending_companies > 0 %}
+      <a href="{{ url_for('admin.companies') }}?status=Pending" class="btn btn-warning">
+        {{ pending_companies }} Company Registration{{ 's' if pending_companies != 1 }} Pending
+      </a>
+    {% endif %}
+    {% if pending_drives > 0 %}
+      <a href="{{ url_for('admin.drives') }}?status=Pending" class="btn btn-warning">
+        {{ pending_drives }} Drive Approval{{ 's' if pending_drives != 1 }} Pending
+      </a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Recent Applications -->
+<div class="card">
+  <div class="card-header">
+    <h3>Recent Applications</h3>
+    <a href="{{ url_for('admin.applications') }}" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  {% if recent_applications %}
+  <div class="table-wrapper" style="border:none; border-radius:0; box-shadow:none;">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Drive / Company</th>
+          <th>Applied On</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in recent_applications %}
+        <tr>
+          <td>
+            <strong>{{ app.student.full_name }}</strong><br>
+            <span class="text-xs text-muted">{{ app.student.student_id }}</span>
+          </td>
+          <td>
+            {{ app.drive.job_title }}<br>
+            <span class="text-xs text-muted">{{ app.drive.company.company_name }}</span>
+          </td>
+          <td class="text-sm text-muted">{{ app.application_date.strftime('%d %b %Y') }}</td>
+          <td><span class="badge badge-{{ app.status | lower }}">{{ app.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📄</div>
+      <p>No applications yet.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

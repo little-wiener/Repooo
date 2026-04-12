@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlacementCell — Institute Placement Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="landing-page">
+  <div class="landing-logo">PlacementCell</div>
+  <div class="landing-tagline">Your gateway to career opportunities</div>
+
+  <div class="landing-cards">
+    <a href="{{ url_for('auth.login') }}" class="landing-card" style="text-decoration:none">
+      <div class="card-icon">🎓</div>
+      <h3>Student</h3>
+      <p>Browse drives &amp; apply</p>
+    </a>
+    <a href="{{ url_for('auth.login') }}" class="landing-card" style="text-decoration:none">
+      <div class="card-icon">🏢</div>
+      <h3>Company</h3>
+      <p>Post &amp; manage drives</p>
+    </a>
+    <a href="{{ url_for('auth.login') }}" class="landing-card" style="text-decoration:none">
+      <div class="card-icon">⚙️</div>
+      <h3>Admin</h3>
+      <p>Manage all activities</p>
+    </a>
+  </div>
+
+  <p style="margin-bottom:16px">
+    <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">Login</a>
+  </p>
+  <p class="landing-link">
+    New student? <a href="{{ url_for('auth.register_student') }}" style="color:rgba(255,255,255,0.75)">Register here</a>
+    &nbsp;·&nbsp;
+    Company? <a href="{{ url_for('auth.register_company') }}" style="color:rgba(255,255,255,0.75)">Register here</a>
+  </p>
+</div>
+</body>
+</html>

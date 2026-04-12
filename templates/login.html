@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — PlacementCell</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-container">
+    <div class="auth-header">
+      <div class="brand">PlacementCell</div>
+      <div class="brand-sub">Institute Placement Portal</div>
+    </div>
+    <div class="auth-body">
+      <h2>Welcome back</h2>
+      <p class="subtitle">Sign in to your account</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category if category != 'message' else 'info' }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.login') }}">
+        <div class="form-group">
+          <label>Sign in as</label>
+          <div class="role-selector">
+            <div class="role-option">
+              <input type="radio" name="role" id="role_student" value="student" checked>
+              <label for="role_student"><span class="role-icon">🎓</span>Student</label>
+            </div>
+            <div class="role-option">
+              <input type="radio" name="role" id="role_company" value="company">
+              <label for="role_company"><span class="role-icon">🏢</span>Company</label>
+            </div>
+            <div class="role-option">
+              <input type="radio" name="role" id="role_admin" value="admin">
+              <label for="role_admin"><span class="role-icon">⚙️</span>Admin</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg">Sign In</button>
+      </form>
+
+      <div class="divider"></div>
+      <p class="text-sm text-muted" style="text-align:center">
+        Student? <a href="{{ url_for('auth.register_student') }}">Create account</a>
+        &nbsp;·&nbsp;
+        Company? <a href="{{ url_for('auth.register_company') }}">Register</a>
+      </p>
+      <p class="text-xs text-muted" style="text-align:center; margin-top:12px">
+        <a href="{{ url_for('auth.index') }}">← Back to home</a>
+      </p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

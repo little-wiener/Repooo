@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block page_title %}Student Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ student.full_name }}</h1>
+    <p>Student profile and application history</p>
+  </div>
+  <div class="actions-group">
+    <form method="POST" action="{{ url_for('admin.blacklist_student', student_id=student.id) }}" style="display:inline">
+      <button type="submit" class="btn btn-warning">{{ 'Unblacklist' if student.is_blacklisted else 'Blacklist' }}</button>
+    </form>
+    <form method="POST" action="{{ url_for('admin.delete_student', student_id=student.id) }}" style="display:inline"
+          onsubmit="return confirm('Delete this student and all their data?')">
+      <button type="submit" class="btn btn-danger">Delete</button>
+    </form>
+    <a href="{{ url_for('admin.students') }}" class="btn btn-secondary">← Back</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><h3>Profile</h3></div>
+  <div class="card-body">
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="detail-label">Full Name</div>
+        <div class="detail-value">{{ student.full_name }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Student ID</div>
+        <div class="detail-value">{{ student.student_id }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Email</div>
+        <div class="detail-value">{{ student.email }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Phone</div>
+        <div class="detail-value">{{ student.phone or '—' }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Department</div>
+        <div class="detail-value">{{ student.department or '—' }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">CGPA</div>
+        <div class="detail-value">{{ '%.2f' | format(student.cgpa) if student.cgpa else '—' }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Graduation Year</div>
+        <div class="detail-value">{{ student.graduation_year or '—' }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Status</div>
+        <div class="detail-value">
+          {% if student.is_blacklisted %}
+            <span class="badge badge-blacklisted">Blacklisted</span>
+          {% else %}
+            <span class="badge badge-active">Active</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% if student.skills %}
+      <div class="divider"></div>
+      <div class="detail-label">Skills</div>
+      <p class="text-sm mt-1">{{ student.skills }}</p>
+    {% endif %}
+    {% if student.resume_filename %}
+      <div class="divider"></div>
+      <div class="detail-label">Resume</div>
+      <a href="{{ url_for('static', filename='uploads/' + student.resume_filename) }}" target="_blank" class="btn btn-secondary btn-sm mt-1">View Resume</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3>Application History ({{ applications | length }})</h3></div>
+  {% if applications %}
+  <div class="table-wrapper" style="border:none;border-radius:0;box-shadow:none;">
+    <table>
+      <thead>
+        <tr><th>Drive</th><th>Company</th><th>Applied On</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td><strong>{{ app.drive.job_title }}</strong></td>
+          <td class="text-sm">{{ app.drive.company.company_name }}</td>
+          <td class="text-sm text-muted">{{ app.application_date.strftime('%d %b %Y') }}</td>
+          <td><span class="badge badge-{{ app.status | lower }}">{{ app.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state"><p>No applications yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

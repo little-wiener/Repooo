@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ drive.job_title }}{% endblock %}
+{% block page_title %}Drive Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ drive.job_title }}</h1>
+    <p>{{ drive.company.company_name }}</p>
+  </div>
+  <div class="actions-group">
+    {% if drive.status == 'Pending' %}
+      <form method="POST" action="{{ url_for('admin.approve_drive', drive_id=drive.id) }}" style="display:inline">
+        <button type="submit" class="btn btn-success">Approve Drive</button>
+      </form>
+      <form method="POST" action="{{ url_for('admin.reject_drive', drive_id=drive.id) }}" style="display:inline">
+        <button type="submit" class="btn btn-danger">Reject Drive</button>
+      </form>
+    {% endif %}
+    <a href="{{ url_for('admin.drives') }}" class="btn btn-secondary">← Back</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><h3>Drive Information</h3></div>
+  <div class="card-body">
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="detail-label">Job Title</div>
+        <div class="detail-value">{{ drive.job_title }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Company</div>
+        <div class="detail-value">{{ drive.company.company_name }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Job Type</div>
+        <div class="detail-value">{{ drive.job_type }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Location</div>
+        <div class="detail-value">{{ drive.location or '—' }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Package</div>
+        <div class="detail-value">{{ '%.1f LPA' | format(drive.package_lpa) if drive.package_lpa else '—' }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Application Deadline</div>
+        <div class="detail-value">{{ drive.application_deadline.strftime('%d %B %Y') }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Status</div>
+        <div class="detail-value"><span class="badge badge-{{ drive.status | lower }}">{{ drive.status }}</span></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Posted On</div>
+        <div class="detail-value">{{ drive.created_at.strftime('%d %b %Y') }}</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="detail-label">Job Description</div>
+    <p class="text-sm mt-1" style="white-space:pre-wrap;">{{ drive.job_description }}</p>
+    {% if drive.eligibility_criteria %}
+      <div class="divider"></div>
+      <div class="detail-label">Eligibility Criteria</div>
+      <p class="text-sm mt-1" style="white-space:pre-wrap;">{{ drive.eligibility_criteria }}</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3>Applications ({{ applications | length }})</h3></div>
+  {% if applications %}
+  <div class="table-wrapper" style="border:none;border-radius:0;box-shadow:none;">
+    <table>
+      <thead>
+        <tr><th>Student</th><th>Student ID</th><th>CGPA</th><th>Applied On</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td>
+            <strong>{{ app.student.full_name }}</strong><br>
+            <span class="text-xs text-muted">{{ app.student.email }}</span>
+          </td>
+          <td class="text-sm">{{ app.student.student_id }}</td>
+          <td class="text-sm">{{ '%.2f' | format(app.student.cgpa) if app.student.cgpa else '—' }}</td>
+          <td class="text-sm text-muted">{{ app.application_date.strftime('%d %b %Y') }}</td>
+          <td><span class="badge badge-{{ app.status | lower }}">{{ app.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state"><p>No applications for this drive yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Placement Drives{% endblock %}
+{% block page_title %}Placement Drives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Placement Drives</h1>
+    <p>Review and manage all placement drives</p>
+  </div>
+</div>
+
+<!-- Filter Tabs -->
+<div class="tab-nav mb-3">
+  <a href="{{ url_for('admin.drives') }}" class="tab-btn {% if not status_filter %}active{% endif %}">All</a>
+  <a href="{{ url_for('admin.drives', status='Pending') }}" class="tab-btn {% if status_filter == 'Pending' %}active{% endif %}">Pending</a>
+  <a href="{{ url_for('admin.drives', status='Approved') }}" class="tab-btn {% if status_filter == 'Approved' %}active{% endif %}">Approved</a>
+  <a href="{{ url_for('admin.drives', status='Rejected') }}" class="tab-btn {% if status_filter == 'Rejected' %}active{% endif %}">Rejected</a>
+  <a href="{{ url_for('admin.drives', status='Closed') }}" class="tab-btn {% if status_filter == 'Closed' %}active{% endif %}">Closed</a>
+</div>
+
+{% if drives %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>Drive</th>
+        <th>Company</th>
+        <th>Package</th>
+        <th>Deadline</th>
+        <th>Applications</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in drives %}
+      <tr>
+        <td>
+          <strong>{{ d.job_title }}</strong><br>
+          <span class="text-xs text-muted">{{ d.job_type }} · {{ d.location or 'Location N/A' }}</span>
+        </td>
+        <td class="text-sm">{{ d.company.company_name }}</td>
+        <td class="text-sm">{{ '%.1f LPA' | format(d.package_lpa) if d.package_lpa else '—' }}</td>
+        <td class="text-sm text-muted">{{ d.application_deadline.strftime('%d %b %Y') }}</td>
+        <td class="text-sm">{{ d.applications | length }}</td>
+        <td><span class="badge badge-{{ d.status | lower }}">{{ d.status }}</span></td>
+        <td>
+          <div class="actions-group">
+            <a href="{{ url_for('admin.view_drive', drive_id=d.id) }}" class="btn btn-ghost btn-sm">View</a>
+            {% if d.status == 'Pending' %}
+              <form method="POST" action="{{ url_for('admin.approve_drive', drive_id=d.id) }}" style="display:inline">
+                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+              </form>
+              <form method="POST" action="{{ url_for('admin.reject_drive', drive_id=d.id) }}" style="display:inline">
+                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+              </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h3>No drives found</h3>
+    <p>No placement drives in this category.</p>
+  </div>
+{% endif %}
+{% endblock %}

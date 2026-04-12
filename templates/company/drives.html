@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}My Drives{% endblock %}
+{% block page_title %}My Placement Drives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Drives</h1>
+    <p>All placement drives you have created</p>
+  </div>
+  <a href="{{ url_for('company.create_drive') }}" class="btn btn-primary">+ New Drive</a>
+</div>
+
+{% if drives %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>Job Title</th>
+        <th>Type</th>
+        <th>Location</th>
+        <th>Package</th>
+        <th>Deadline</th>
+        <th>Status</th>
+        <th>Applications</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in drives %}
+      <tr>
+        <td><strong>{{ d.job_title }}</strong></td>
+        <td class="text-sm">{{ d.job_type }}</td>
+        <td class="text-sm text-muted">{{ d.location or '—' }}</td>
+        <td class="text-sm">{{ '%.1f LPA' | format(d.package_lpa) if d.package_lpa else '—' }}</td>
+        <td class="text-sm text-muted">{{ d.application_deadline.strftime('%d %b %Y') }}</td>
+        <td><span class="badge badge-{{ d.status | lower }}">{{ d.status }}</span></td>
+        <td class="text-sm">{{ d.applications | length }}</td>
+        <td>
+          <div class="actions-group">
+            <a href="{{ url_for('company.drive_applications', drive_id=d.id) }}" class="btn btn-ghost btn-sm">Applications</a>
+            <a href="{{ url_for('company.edit_drive', drive_id=d.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+            {% if d.status != 'Closed' %}
+            <form method="POST" action="{{ url_for('company.close_drive', drive_id=d.id) }}" style="display:inline">
+              <button type="submit" class="btn btn-warning btn-sm">Close</button>
+            </form>
+            {% endif %}
+            <form method="POST" action="{{ url_for('company.delete_drive', drive_id=d.id) }}" style="display:inline"
+                  onsubmit="return confirm('Delete this drive?')">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h3>No drives created yet</h3>
+    <p>Post a placement drive to start receiving applications.</p>
+    <div class="mt-2">
+      <a href="{{ url_for('company.create_drive') }}" class="btn btn-primary">Create Drive</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

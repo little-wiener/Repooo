@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ drive.job_title }}{% endblock %}
+{% block page_title %}Drive Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ drive.job_title }}</h1>
+    <p>{{ drive.company.company_name }}</p>
+  </div>
+  <a href="{{ url_for('student.drives') }}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 340px; gap:20px; align-items:start;">
+  <!-- Drive Info -->
+  <div>
+    <div class="card mb-3">
+      <div class="card-header"><h3>Job Details</h3></div>
+      <div class="card-body">
+        <div class="detail-grid mb-3">
+          <div class="detail-item">
+            <div class="detail-label">Company</div>
+            <div class="detail-value">{{ drive.company.company_name }}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Job Type</div>
+            <div class="detail-value">{{ drive.job_type }}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Location</div>
+            <div class="detail-value">{{ drive.location or '—' }}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Package</div>
+            <div class="detail-value">{{ '%.1f LPA' | format(drive.package_lpa) if drive.package_lpa else '—' }}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Application Deadline</div>
+            <div class="detail-value" style="color:var(--danger); font-weight:600;">
+              {{ drive.application_deadline.strftime('%d %B %Y') }}
+            </div>
+          </div>
+          {% if drive.company.website %}
+          <div class="detail-item">
+            <div class="detail-label">Company Website</div>
+            <div class="detail-value">
+              <a href="{{ drive.company.website }}" target="_blank">{{ drive.company.website }}</a>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="divider"></div>
+        <div class="detail-label mb-1">Job Description</div>
+        <p style="white-space:pre-wrap; font-size:0.92rem; line-height:1.7;">{{ drive.job_description }}</p>
+
+        {% if drive.eligibility_criteria %}
+        <div class="divider"></div>
+        <div class="detail-label mb-1">Eligibility Criteria</div>
+        <p style="white-space:pre-wrap; font-size:0.92rem; line-height:1.7;">{{ drive.eligibility_criteria }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Apply Panel -->
+  <div>
+    <div class="card">
+      <div class="card-header"><h3>Apply for this Role</h3></div>
+      <div class="card-body">
+        {% if existing_application %}
+          <div class="alert alert-info">
+            You have already applied for this drive.
+          </div>
+          <div class="detail-item mb-2">
+            <div class="detail-label">Application Status</div>
+            <div class="detail-value mt-1">
+              <span class="badge badge-{{ existing_application.status | lower }}" style="font-size:0.85rem; padding:6px 14px;">
+                {{ existing_application.status }}
+              </span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Applied On</div>
+            <div class="detail-value">{{ existing_application.application_date.strftime('%d %b %Y') }}</div>
+          </div>
+          {% if existing_application.notes %}
+          <div class="divider"></div>
+          <div class="detail-label">Company Note</div>
+          <p class="text-sm mt-1">{{ existing_application.notes }}</p>
+          {% endif %}
+        {% else %}
+          <form method="POST" action="{{ url_for('student.apply_drive', drive_id=drive.id) }}">
+            <div class="form-group">
+              <label>Cover Letter (Optional)</label>
+              <textarea name="cover_letter" class="form-control" rows="5"
+                placeholder="Why are you a good fit for this role?"></textarea>
+            </div>
+            {% if not current_user.resume_filename %}
+              <div class="alert alert-warning" style="font-size:0.82rem;">
+                No resume uploaded. <a href="{{ url_for('student.profile') }}">Upload one</a> to strengthen your application.
+              </div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary btn-full">Submit Application</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @media (max-width: 768px) {
+    div[style*="grid-template-columns:1fr 340px"] {
+      display: block !important;
+    }
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Registration — PlacementCell</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="auth-page" style="align-items:flex-start; padding:40px 24px;">
+  <div class="auth-container" style="max-width:580px;">
+    <div class="auth-header">
+      <div class="brand">PlacementCell</div>
+      <div class="brand-sub">Company Registration</div>
+    </div>
+    <div class="auth-body">
+      <h2>Register your company</h2>
+      <p class="subtitle">Registration is subject to admin approval before login</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category if category != 'message' else 'info' }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.register_company') }}">
+        <div class="form-group">
+          <label>Company Name *</label>
+          <input type="text" name="company_name" class="form-control" placeholder="Acme Corp." required>
+        </div>
+        <div class="form-group">
+          <label>Company Email *</label>
+          <input type="email" name="email" class="form-control" placeholder="hr@acmecorp.com" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Password *</label>
+            <input type="password" name="password" class="form-control" placeholder="••••••••" required minlength="6">
+          </div>
+          <div class="form-group">
+            <label>Confirm Password *</label>
+            <input type="password" name="confirm_password" class="form-control" placeholder="••••••••" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>HR Contact Name</label>
+            <input type="text" name="hr_contact" class="form-control" placeholder="Jane Smith">
+          </div>
+          <div class="form-group">
+            <label>HR Phone</label>
+            <input type="tel" name="hr_phone" class="form-control" placeholder="+91 98765 43210">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Website</label>
+            <input type="url" name="website" class="form-control" placeholder="https://acmecorp.com">
+          </div>
+          <div class="form-group">
+            <label>Industry</label>
+            <input type="text" name="industry" class="form-control" placeholder="IT / Manufacturing">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Company Description</label>
+          <textarea name="description" class="form-control" placeholder="Brief about your company..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg">Submit Registration</button>
+      </form>
+
+      <div class="divider"></div>
+      <p class="text-sm text-muted" style="text-align:center">
+        Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
